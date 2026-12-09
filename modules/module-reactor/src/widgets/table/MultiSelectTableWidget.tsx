@@ -62,6 +62,7 @@ export function MultiSelectTableWidget<T extends TableRow = TableRow>(props: Mul
             event.preventDefault();
             event.stopPropagation();
           }}
+          onDoubleClick={(event) => event.stopPropagation()}
           onMouseDown={(event) => {
             handleSelectionCellMouseDown(row, event);
           }}

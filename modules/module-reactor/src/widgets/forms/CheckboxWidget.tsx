@@ -23,6 +23,7 @@ export const CheckboxWidget: React.FC<CheckboxWidgetProps> = (props) => {
   return (
     <div
       className={props.className}
+      onDoubleClick={(event) => event.stopPropagation()}
       onClick={(event) => {
         event.stopPropagation();
         props.onChange?.(!props.checked);

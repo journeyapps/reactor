@@ -18,6 +18,11 @@ export interface TableColumn {
   length?: number;
 }
 
+export interface TableEventCell {
+  column: TableColumn;
+  value: any;
+}
+
 export interface TableRow {
   cells: { [key: string]: any };
   key: string;
@@ -25,12 +30,28 @@ export interface TableRow {
   selected?: boolean;
 }
 
-export interface TableWidgetProps<T extends TableRow = TableRow> {
+export interface TableRowDoubleClickEvent<T extends TableRow = TableRow> {
+  row: T;
+  cell: TableEventCell;
+  position: MousePosition;
+}
+
+export interface TableRowContextMenuEvent<T extends TableRow = TableRow> {
+  row: T;
+  cell: TableEventCell;
+  position: MousePosition;
+}
+
+export interface TableRowEventHandlers<T extends TableRow = TableRow> {
+  onRowDoubleClick?: (event: TableRowDoubleClickEvent<T>) => void;
+  onContextMenu?: (event: TableRowContextMenuEvent<T>) => void;
+}
+
+export interface TableWidgetProps<T extends TableRow = TableRow> extends TableRowEventHandlers<T> {
   columns: TableColumn[];
   rows: T[];
   emptyLabel?: string;
-  renderGroup?: (event: { rows: T[]; groupKey: string }) => Partial<TableRowsGroupWidgetProps>;
-  onContextMenu?: (event: MousePosition, row: T) => any;
+  renderGroup?: (event: { rows: T[]; groupKey: string }) => Partial<TableRowsGroupWidgetProps<T>>;
   size?: Size;
 }
 
@@ -113,6 +134,7 @@ export const TableWidget = observer(<T extends TableRow = TableRow>(props: Table
         {/* Ungrouped */}
         <TableRowsWidget
           rows={props.rows.filter((f) => !f.groupKey)}
+          onRowDoubleClick={props.onRowDoubleClick}
           onContextMenu={props.onContextMenu}
           cols={cols}
           size={size}
@@ -121,7 +143,7 @@ export const TableWidget = observer(<T extends TableRow = TableRow>(props: Table
         {
           //grouped
           _.map(groups, (rows, key) => {
-            const partial: Partial<TableRowsGroupWidgetProps> = props.renderGroup
+            const partial: Partial<TableRowsGroupWidgetProps<T>> = props.renderGroup
               ? props.renderGroup({
                   groupKey: key,
                   rows: rows
@@ -132,6 +154,7 @@ export const TableWidget = observer(<T extends TableRow = TableRow>(props: Table
               <TableRowsGroupWidget
                 key={key}
                 rows={rows}
+                onRowDoubleClick={props.onRowDoubleClick}
                 onContextMenu={props.onContextMenu}
                 cols={cols}
                 {...partial}

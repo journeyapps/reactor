@@ -86,7 +86,7 @@ export class KeysTableWidget extends React.Component<React.PropsWithChildren<Key
   render() {
     return (
       <SearchableTableWidget<KeysTableRow>
-        onContextMenu={async (event, row: KeysTableRow) => {
+        onContextMenu={async ({ position, row }) => {
           const action = await this.comboBoxStore.showComboBox(
             [
               {
@@ -100,7 +100,7 @@ export class KeysTableWidget extends React.Component<React.PropsWithChildren<Key
                 icon: 'plus'
               }
             ],
-            event
+            position
           );
           if (action?.key === 'delete') {
             row.shortcuts.forEach((s) => s.delete());

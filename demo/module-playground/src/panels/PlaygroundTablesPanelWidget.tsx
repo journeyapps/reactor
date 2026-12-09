@@ -3,11 +3,15 @@ import { useState } from 'react';
 import { observer } from 'mobx-react';
 import {
   CardWidget,
+  ioc,
   MultiSelectChangeEvent,
+  NotificationStore,
+  NotificationType,
   SearchableMultiSelectTableWidget,
   PillWidget,
   ReactorPanelModel,
   SearchableTableWidget,
+  TableEventCell,
   TableRow,
   TablePillWidget,
   styled
@@ -177,6 +181,14 @@ const TABLE_ROWS: DemoTableRow[] = [
 
 export const PlaygroundTablesPanelWidget: React.FC<PlaygroundTablesPanelWidgetProps> = observer(() => {
   const [selectedRows, setSelectedRows] = useState<string[]>(['core-builds', 'ux-editor', 'ops-cache']);
+  const gestureHint = 'Double-click or right-click a cell to see its row and column.';
+  const notify = (title: string, row: DemoTableRow, cell: TableEventCell) => {
+    ioc.get(NotificationStore).showNotification({
+      type: NotificationType.INFO,
+      title,
+      description: `${row.cells[TableColumns.NAME]} · ${cell.column.key}`
+    });
+  };
 
   const columns = [
     {
@@ -225,7 +237,7 @@ export const PlaygroundTablesPanelWidget: React.FC<PlaygroundTablesPanelWidgetPr
     <S.Container>
       <CardWidget
         title="Searchable Table"
-        subHeading="Grouped rows with searchable columns and theme-driven selection styling"
+        subHeading={gestureHint}
         sections={[
           {
             key: 'searchable-table',
@@ -233,6 +245,8 @@ export const PlaygroundTablesPanelWidget: React.FC<PlaygroundTablesPanelWidgetPr
               <SearchableTableWidget<DemoTableRow>
                 columns={columns}
                 rows={TABLE_ROWS}
+                onContextMenu={({ row, cell }) => notify('Row context menu', row, cell)}
+                onRowDoubleClick={({ row, cell }) => notify('Row double-clicked', row, cell)}
                 renderGroup={(event) => ({
                   defaultCollapsed: false,
                   children: `${event.groupKey} (${event.rows.length})`
@@ -245,7 +259,7 @@ export const PlaygroundTablesPanelWidget: React.FC<PlaygroundTablesPanelWidgetPr
       />
       <CardWidget
         title="Multi-Select Table"
-        subHeading="Selection is controlled via selected row keys and applied through row.selected"
+        subHeading={gestureHint}
         sections={[
           {
             key: 'multi-select-table',
@@ -254,6 +268,8 @@ export const PlaygroundTablesPanelWidget: React.FC<PlaygroundTablesPanelWidgetPr
                 <SearchableMultiSelectTableWidget<DemoTableRow>
                   columns={columns}
                   rows={TABLE_ROWS}
+                  onContextMenu={({ row, cell }) => notify('Row context menu', row, cell)}
+                  onRowDoubleClick={({ row, cell }) => notify('Row double-clicked', row, cell)}
                   selectedRowKeys={selectedRows}
                   onSelectionChange={(event: MultiSelectChangeEvent<DemoTableRow>) => {
                     setSelectedRows(event.rowKeys);
