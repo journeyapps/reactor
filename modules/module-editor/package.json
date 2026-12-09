@@ -1,6 +1,6 @@
 {
   "name": "@journeyapps/reactor-mod-editor",
-  "version": "2.3.19",
+  "version": "2.3.20",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "access": "public"
