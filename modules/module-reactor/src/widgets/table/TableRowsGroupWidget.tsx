@@ -1,16 +1,14 @@
 import * as React from 'react';
-import { TableRow, TableColumn } from './TableWidget';
+import { TableRow, TableColumn, TableRowEventHandlers } from './TableWidget';
 import { TableRowsWidget } from './TableRowsWidget';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { styled } from '../../stores/themes/reactor-theme-fragment';
 import { getTransparentColor } from '@journeyapps/reactor-lib-utils';
-import { MousePosition } from '../../layers/combo/SmartPositionWidget';
 import { size, Size } from '../../hooks/useReactorSize';
 
-export interface TableRowsGroupWidgetProps<T extends TableRow = TableRow> {
+export interface TableRowsGroupWidgetProps<T extends TableRow = TableRow> extends TableRowEventHandlers<T> {
   rows: T[];
   cols: TableColumn[];
-  onContextMenu: (event: MousePosition, row: T) => any;
   defaultCollapsed?: boolean;
   children?: any;
   size: Size;

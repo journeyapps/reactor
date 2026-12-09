@@ -42,6 +42,7 @@ export const TableButtonWidget: React.FC<Btn & { className?; size?: Size }> = ob
         $size={size}
         className={props.className}
         {...(props.tooltip ? { 'aria-label': props.tooltip } : {})}
+        onDoubleClick={(event) => event.stopPropagation()}
         onClick={(event) => {
           event.persist();
           event.stopPropagation();

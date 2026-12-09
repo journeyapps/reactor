@@ -1,16 +1,15 @@
 import * as React from 'react';
 import styled from '@emotion/styled';
-import { TableRow, TableColumn } from './TableWidget';
+import { TableRow, TableColumn, TableRowEventHandlers } from './TableWidget';
 import * as _ from 'lodash';
 import { themed } from '../../stores/themes/reactor-theme-fragment';
 import { MousePosition } from '../../layers/combo/SmartPositionWidget';
 import { useLongPressContextMenu } from '../../hooks/useLongPressContextMenu';
 import { size, Size } from '../../hooks/useReactorSize';
 
-export interface TableRowsWidgetProps<T extends TableRow = TableRow> {
+export interface TableRowsWidgetProps<T extends TableRow = TableRow> extends TableRowEventHandlers<T> {
   rows: T[];
   cols: TableColumn[];
-  onContextMenu: (event: MousePosition, row: T) => any;
   size: Size;
 }
 
@@ -31,27 +30,38 @@ namespace S {
   export const Max = styled.div``;
 }
 
-const TableRowContextMenu = <T extends TableRow>(props: {
+function createCellEvent<T extends TableRow>(row: T, column: TableColumn, { clientX, clientY }: MousePosition) {
+  return {
+    row,
+    cell: { column, value: row.cells[column.key] },
+    position: { clientX, clientY }
+  };
+}
+
+interface TableCellWidgetProps<T extends TableRow> extends TableRowEventHandlers<T> {
   children: React.ReactNode;
-  onContextMenu: (event: MousePosition, row: T) => any;
+  column: TableColumn;
   row: T;
-}) => {
+  size: Size;
+}
+
+const TableCellWidget = <T extends TableRow>(props: TableCellWidgetProps<T>) => {
+  const { column, row, onRowDoubleClick, onContextMenu } = props;
+  const ref = React.useRef<HTMLTableCellElement>(null);
   const showContextMenu = React.useCallback(
-    (position: MousePosition) => {
-      if (!props.onContextMenu) {
-        return;
-      }
-      props.onContextMenu(position, props.row);
-    },
-    [props.onContextMenu, props.row]
+    (position: MousePosition) => onContextMenu?.(createCellEvent(row, column, position)),
+    [onContextMenu, row, column]
   );
-  const ref = React.useRef<HTMLTableRowElement>(null);
-  useLongPressContextMenu(ref, showContextMenu, !props.onContextMenu);
+  useLongPressContextMenu(ref, showContextMenu, !onContextMenu);
 
   return (
-    <S.Row ref={ref} selected={!!props.row.selected} key={props.row.key}>
+    <S.Cell
+      ref={ref}
+      $size={props.size}
+      onDoubleClick={onRowDoubleClick && ((event) => onRowDoubleClick(createCellEvent(row, column, event)))}
+    >
       {props.children}
-    </S.Row>
+    </S.Cell>
   );
 };
 
@@ -76,15 +86,22 @@ export class TableRowsWidget<T extends TableRow = TableRow> extends React.Compon
       <>
         {_.map(this.props.rows, (row) => {
           return (
-            <TableRowContextMenu onContextMenu={this.props.onContextMenu} row={row} key={row.key}>
+            <S.Row selected={!!row.selected} key={row.key}>
               {_.map(this.props.cols, (col) => {
                 return (
-                  <S.Cell key={col.key} $size={this.props.size}>
+                  <TableCellWidget
+                    key={col.key}
+                    column={col}
+                    row={row}
+                    size={this.props.size}
+                    onContextMenu={this.props.onContextMenu}
+                    onRowDoubleClick={this.props.onRowDoubleClick}
+                  >
                     {this.getCell(col, row)}
-                  </S.Cell>
+                  </TableCellWidget>
                 );
               })}
-            </TableRowContextMenu>
+            </S.Row>
           );
         })}
       </>
