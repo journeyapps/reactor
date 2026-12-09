@@ -1,5 +1,12 @@
 # @journeyapps/reactor-mod-debug
 
+## 0.2.12
+
+### Patch Changes
+
+- Updated dependencies [01f5bee]
+  - @journeyapps/reactor-mod@9.0.0
+
 ## 0.2.11
 
 ### Patch Changes
