@@ -1,5 +1,12 @@
 # @journeyapps/reactor-lib-server
 
+## 2.1.7
+
+### Patch Changes
+
+- Updated dependencies [b6b06d1]
+  - @journeyapps/reactor-lib-utils@2.1.0
+
 ## 2.1.6
 
 ### Patch Changes
