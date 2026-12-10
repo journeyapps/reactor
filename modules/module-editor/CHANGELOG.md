@@ -1,5 +1,12 @@
 # @journeyapps/reactor-mod-editor
 
+## 2.3.20
+
+### Patch Changes
+
+- Updated dependencies [01f5bee]
+  - @journeyapps/reactor-mod@9.0.0
+
 ## 2.3.19
 
 ### Patch Changes
