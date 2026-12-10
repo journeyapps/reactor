@@ -1,3 +1,4 @@
+import { SettingsCategory } from '../settings/SettingsCategory';
 import { BooleanSetting } from '../settings/BooleanSetting';
 import { PrefsStore } from '../stores/PrefsStore';
 import { ioc } from '../inversify.config';
@@ -11,7 +12,7 @@ export class WorkspaceSubMenuPinnedPreference extends BooleanSetting {
       checked: true,
       name: 'Pin workspace submenu',
       description: 'Keeps nested workspace tabs visible below the header.',
-      category: 'Workspace'
+      category: SettingsCategory.WORKSPACE
     });
   }
 

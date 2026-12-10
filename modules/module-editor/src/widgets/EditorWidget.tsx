@@ -4,6 +4,10 @@ import { ioc, ThemeStore } from '@journeyapps/reactor-mod';
 import * as monaco from 'monaco-editor';
 import { MonacoEditorType, MonacoStore } from '../stores/MonacoStore';
 import { EnableVimSetting } from '../settings/VimSupportSetting';
+import { EditorMinimapSetting } from '../settings/EditorMinimapSetting';
+import { EditorWordWrapSetting } from '../settings/EditorWordWrapSetting';
+import { EditorWhitespaceSetting } from '../settings/EditorWhitespaceSetting';
+import { EditorStickyScrollSetting } from '../settings/EditorStickyScrollSetting';
 import { observer } from 'mobx-react';
 import * as vim from 'monaco-vim';
 import { theme, themed } from '../theme-reactor/editor-theme-fragment';
@@ -54,11 +58,36 @@ export const EditorWidget: React.FC<EditorWidgetProps> = observer((props) => {
     showInlineDetails: true,
     ...(props.options?.suggest || {})
   };
-  const { suggest: _ignoredSuggest, ...restOptions } = props.options || {};
+  const {
+    suggest: _ignoredSuggest,
+    minimap,
+    wordWrap,
+    renderWhitespace,
+    stickyScroll,
+    ...restOptions
+  } = props.options || {};
+  const preferredMinimap = EditorMinimapSetting.get().minimap;
+  const effectiveMinimap = React.useMemo(() => ({ ...preferredMinimap, ...minimap }), [preferredMinimap, minimap]);
+  const effectiveWordWrap = wordWrap ?? (EditorWordWrapSetting.get().checked ? 'on' : 'off');
+  const whitespace = renderWhitespace ?? EditorWhitespaceSetting.get().mode;
+  const stickyEnabled = stickyScroll?.enabled ?? EditorStickyScrollSetting.get().checked;
+  const displayOptions = React.useMemo(
+    () => ({
+      minimap: effectiveMinimap,
+      wordWrap: effectiveWordWrap,
+      renderWhitespace: whitespace,
+      stickyScroll: { ...stickyScroll, enabled: stickyEnabled }
+    }),
+    [effectiveMinimap, effectiveWordWrap, whitespace, stickyScroll, stickyEnabled]
+  );
 
   const ref = props.forwardRef || React.useRef<HTMLDivElement>(null);
   const [focusDisposer, setFocusDisposer] = useState(null);
   const e = React.useRef<any>(null);
+
+  useEffect(() => {
+    e.current?.updateOptions(displayOptions);
+  }, [displayOptions]);
 
   useEffect(() => {
     return () => {
@@ -75,9 +104,7 @@ export const EditorWidget: React.FC<EditorWidgetProps> = observer((props) => {
         <MonacoEditorWidget
           model={props.model}
           options={{
-            minimap: {
-              enabled: false
-            },
+            ...displayOptions,
             suggest: mergedSuggestOptions,
             automaticLayout: true,
             // https://github.com/microsoft/monaco-editor/issues/1993

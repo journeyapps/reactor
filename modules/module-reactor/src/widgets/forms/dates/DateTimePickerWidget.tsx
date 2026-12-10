@@ -1,8 +1,6 @@
 import * as React from 'react';
-import { useEffect, useState } from 'react';
 import styled from '@emotion/styled';
-import { InputContainerWidget } from '../InputContainerWidget';
-import { Input } from '../inputs';
+import { TimeInputWidget } from './TimeInputWidget';
 import { DateTime } from 'luxon';
 import { DatePickerInputWidget } from './DatePickerInputWidget';
 
@@ -12,125 +10,46 @@ export enum DateTimePickerType {
   DATETIME = 'datetime'
 }
 
-export interface DateTimePickerWidgetProps {
-  date: Date;
+export interface DateTimePickerWidgetProps<T extends Date | DateTime = Date> {
+  date: T;
   dateChanged: (date: Date) => any;
   validityChanged?: (valid: boolean) => any;
   className?: any;
   type?: DateTimePickerType;
+  timeZone?: string;
 }
 
-export const DateTimePickerWidget: React.FC<DateTimePickerWidgetProps> = (props) => {
-  const dt = DateTime.fromJSDate(props.date);
+export const DateTimePickerWidget: React.FC<DateTimePickerWidgetProps<Date | DateTime>> = (props) => {
+  let dt = DateTime.isDateTime(props.date) ? props.date : DateTime.fromJSDate(props.date);
+  if (props.timeZone) dt = dt.setZone(props.timeZone);
   const type = props.type || DateTimePickerType.DATETIME;
-  const [time, setTime] = useState<{ time: string; ob: DateTime }>({
-    ob: dt,
-    time: dt.toLocaleString(DateTime.TIME_24_SIMPLE)
-  });
-  const [date, setDate] = useState(props.date);
-  const [valid, setValid] = useState<boolean>(true);
-
-  useEffect(() => {
-    const t2 = dt.toLocaleString(DateTime.TIME_24_SIMPLE);
-    if (t2 !== time.time) {
-      setTime({
-        ob: DateTime.fromJSDate(props.date),
-        time: t2
-      });
-    }
-    setDate(props.date);
-  }, [props.date.toISOString()]);
-
-  useEffect(() => {
-    if (!time.ob.isValid) {
-      setValid(false);
-      return;
-    }
-    setValid(true);
-
-    const newDate = DateTime.fromObject(
-      {
-        year: date.getFullYear(),
-        month: date.getMonth() + 1,
-        day: date.getDate(),
-        hour: time.ob.hour,
-        minute: time.ob.minute,
-        second: props.date.getSeconds()
-      },
-      {
-        zone: time.ob.zone
-      }
-    ).toJSDate();
-
-    if (newDate.toUTCString() !== props.date.toUTCString()) {
-      props.dateChanged(newDate);
-    }
-  }, [time.time, date.toDateString()]);
-
-  useEffect(() => {
-    props.validityChanged?.(valid);
-  }, [valid]);
-
-  if (type === DateTimePickerType.DATETIME) {
-    return (
-      <S.Container className={props.className}>
-        <InputContainerWidget error={!valid ? 'Invalid time' : ''} label="Time">
-          <S.TimeInput
-            value={time.time}
-            onChange={(event) => {
-              setTime({
-                time: event.target.value,
-                ob: DateTime.fromFormat(event.target.value.trim(), 'hh:mm')
-              });
-            }}
-          />
-        </InputContainerWidget>
-        <InputContainerWidget label="Date">
-          <DatePickerInputWidget
-            date={date}
-            dateChanged={(date) => {
-              setDate(date);
-            }}
-          />
-        </InputContainerWidget>
-      </S.Container>
-    );
-  }
-  if (type === DateTimePickerType.TIME) {
-    return (
-      <S.TimeInput
-        className={props.className}
-        value={time.time}
-        onChange={(event) => {
-          setTime({
-            time: event.target.value,
-            ob: DateTime.fromFormat(event.target.value.trim(), 'hh:mm')
-          });
-        }}
-      />
-    );
-  }
-
-  if (type === DateTimePickerType.DATE) {
-    return (
-      <DatePickerInputWidget
-        className={props.className}
-        date={date}
-        dateChanged={(date) => {
-          setDate(date);
-        }}
-      />
-    );
-  }
+  return (
+    <S.Container className={props.className}>
+      {type !== DateTimePickerType.DATE && (
+        <TimeInputWidget
+          value={dt}
+          onChange={(value) => props.dateChanged(value.toJSDate())}
+          validityChanged={props.validityChanged}
+        />
+      )}
+      {type !== DateTimePickerType.TIME && (
+        <DatePickerInputWidget
+          date={dt.toJSDate()}
+          timeZone={dt.zoneName}
+          dateChanged={(value) => {
+            const { year, month, day } = DateTime.fromJSDate(value, { zone: dt.zone });
+            props.dateChanged(dt.set({ year, month, day }).toJSDate());
+          }}
+        />
+      )}
+    </S.Container>
+  );
 };
+
 namespace S {
   export const Container = styled.div`
     display: flex;
     flex-direction: column;
-    row-gap: 5px;
-  `;
-
-  export const TimeInput = styled(Input)`
-    font-size: 20px;
+    gap: 4px;
   `;
 }

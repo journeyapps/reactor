@@ -1,5 +1,13 @@
 import { DARK_THEME, normalizeVSCodeTheme, VSIXTheme } from '../theme/theme-utils';
-import { AbstractStore, EntitySetting, EntitySettingOptions, ioc, Themes, ThemeStore } from '@journeyapps/reactor-mod';
+import {
+  AbstractStore,
+  EntitySetting,
+  EntitySettingOptions,
+  ioc,
+  SettingsCategory,
+  Themes,
+  ThemeStore
+} from '@journeyapps/reactor-mod';
 import * as _ from 'lodash';
 import * as monaco from 'monaco-editor';
 import { editor } from 'monaco-editor';
@@ -50,10 +58,10 @@ export class MonacoThemeStore extends AbstractStore {
         {
           type: EditorEntities.THEME,
           defaultEntity: defaultTheme,
-          category: 'User',
+          category: SettingsCategory.APPEARANCE,
           key: 'selected-editor-theme',
-          name: 'Selected code theme',
-          description: 'This is the syntax-color theme in the IDE',
+          name: 'Code editor theme',
+          description: 'Choose the colors used for code and syntax highlighting.',
           changed: (item) => {
             if (!!item) {
               this.applyTheme(item.theme);

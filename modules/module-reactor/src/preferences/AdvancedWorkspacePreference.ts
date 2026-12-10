@@ -1,3 +1,4 @@
+import { SettingsCategory } from '../settings/SettingsCategory';
 import { BooleanSetting } from '../settings/BooleanSetting';
 import { PrefsStore } from '../stores/PrefsStore';
 import { ioc } from '../inversify.config';
@@ -12,7 +13,7 @@ export class AdvancedWorkspacePreference extends BooleanSetting {
       checked: true,
       name: 'Advanced workspace management',
       description: `Enables tabs, drag & drop layouts and the ability to setup and manage custom workspaces`,
-      category: 'Workspace',
+      category: SettingsCategory.WORKSPACE,
       changed: (advancedMode) => {
         this.recompute();
       }

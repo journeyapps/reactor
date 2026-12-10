@@ -34,6 +34,7 @@ export const SimpleEditorWidget: React.FC<SimpleEditorWidgetProps> = (props) => 
       <EditorWidget
         options={{
           readOnly: true,
+          wordWrap: 'off',
           scrollBeyondLastLine: false,
           glyphMargin: false,
           minimap: {

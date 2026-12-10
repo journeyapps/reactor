@@ -49,6 +49,7 @@ export enum ReactorDateFormats {
 export interface ComputeDateTimePartsOptions {
   date: ReactorDateType;
   local: boolean;
+  timeZone?: string;
   format: ReactorDateFormats;
   _debugLocale?: boolean;
 }
@@ -56,7 +57,9 @@ export interface ComputeDateTimePartsOptions {
 export const computeDateTimeParts = (options: ComputeDateTimePartsOptions) => {
   const { date, local, format, _debugLocale } = options;
   let object = parseDateTypesToLuxon(date);
-  if (local) {
+  if (options.timeZone) {
+    object = object.setZone(options.timeZone);
+  } else if (local) {
     object = object.toLocal();
     if (_debugLocale) {
       object = object.setLocale('en-US');
@@ -75,7 +78,7 @@ export const computeDateTimeParts = (options: ComputeDateTimePartsOptions) => {
   } else if (format === ReactorDateFormats.LOCAL) {
     display = object.toLocaleString(DateTime.DATETIME_SHORT).replace('\u202f', ' ');
     display_date = object.toLocaleString(DateTime.DATE_SHORT);
-    display_time = object.toLocaleString(DateTime.DATETIME_SHORT);
+    display_time = object.toLocaleString(DateTime.TIME_SIMPLE);
   }
 
   return {

@@ -1,3 +1,4 @@
+import { SettingsCategory } from '../settings/SettingsCategory';
 import { ioc } from '../inversify.config';
 import { PrefsStore } from '../stores/PrefsStore';
 import { BooleanSetting } from '../settings/BooleanSetting';
@@ -7,9 +8,10 @@ export class LargerCMDPalletSetting extends BooleanSetting {
 
   constructor() {
     super({
-      name: 'Show a larger command palette (for larger screens)',
+      name: 'Use a larger command palette',
+      description: 'Widen the desktop palette and show more results at once.',
       key: LargerCMDPalletSetting.KEY,
-      category: 'Advanced',
+      category: SettingsCategory.APPEARANCE,
       checked: false
     });
   }

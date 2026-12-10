@@ -23,13 +23,32 @@ const TRIO_JSON_SNIPPET = `{
   "theme": "reactor-dark"
 }`;
 
-const TRIO_JS_SNIPPET = `const createPanel = (name) => ({
-  id: name.toLowerCase().replace(/\\s+/g, '-'),
-  title: name,
-  kind: 'demo'
-});
+const TRIO_JS_SNIPPET = `function createWorkspace(groups) {
+  const panels = [];
 
-console.log(createPanel('Editors playground'));`;
+  for (const group of groups) {
+    for (const title of group.titles) {
+      panels.push({
+        id: title.toLowerCase(),
+        title,
+        group: group.name,
+        kind: 'demo'
+      });
+    }
+  }
+
+  return {
+    name: 'Editors playground',
+    panels
+  };
+}
+
+const workspace = createWorkspace([
+  { name: 'Editors', titles: ['JavaScript', 'JSON'] },
+  { name: 'Docs', titles: ['Markdown'] }
+]);
+
+console.log(workspace.panels);`;
 
 const TRIO_MD_SNIPPET = `# Editors playground
 
@@ -107,7 +126,6 @@ export const PlaygroundEditorsPanelWidget: React.FC<PlaygroundEditorsPanelWidget
                       <EditorWidget
                         model={trioJsonModel}
                         options={{
-                          minimap: { enabled: false },
                           scrollBeyondLastLine: false
                         }}
                       />
@@ -129,7 +147,6 @@ export const PlaygroundEditorsPanelWidget: React.FC<PlaygroundEditorsPanelWidget
                       <EditorWidget
                         model={trioJsModel}
                         options={{
-                          minimap: { enabled: false },
                           scrollBeyondLastLine: false
                         }}
                       />
@@ -151,7 +168,6 @@ export const PlaygroundEditorsPanelWidget: React.FC<PlaygroundEditorsPanelWidget
                       <EditorWidget
                         model={trioMarkdownModel}
                         options={{
-                          minimap: { enabled: false },
                           scrollBeyondLastLine: false,
                           wordWrap: 'on'
                         }}

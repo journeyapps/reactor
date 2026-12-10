@@ -223,16 +223,46 @@ export class AdvancedLayoutEngine extends AbstractLayoutEngine {
     }
   }
 
-  ensureTabs(num: number): ReactorTabFactoryModel[] {
-    const layout = this.getLayout();
-    const tabs = _.uniq([...layout.emptyTabGroups, ...layout.tabGroups]);
-    const length = tabs.length;
-    if (tabs.length < num) {
-      for (let i = 0; i < num - length; i++) {
-        tabs.push(this.addTabGroup());
-      }
+  ensureTabs(num: number, occupied: ReadonlySet<ReactorTabFactoryModel> = new Set()): ReactorTabFactoryModel[] {
+    const { tabGroups, emptyTabGroups } = this.getLayout();
+    // For a coupled editor, prefer a pane immediately beside one already in use by its partners.
+    const neighbors = tabGroups.filter((_, i) => occupied.has(tabGroups[i - 1]) || occupied.has(tabGroups[i + 1]));
+    const candidates = _.uniq([...neighbors, ...emptyTabGroups, ...tabGroups]);
+    const tabs = candidates.filter((group) => !occupied.has(group)).slice(0, num);
+    while (tabs.length < num) {
+      tabs.push(this.addTabGroup());
     }
-    return _.take(tabs, num);
+    return tabs;
+  }
+
+  private addCoupledModels<T extends WorkspaceModel[]>(models: T): T {
+    // Reserve every open partner's pane before placing new editors, regardless of request order.
+    const existing = models.map((model) => this.findExistingMatchingModel(model));
+    const reserved = new Set<ReactorTabFactoryModel>();
+    for (const model of existing) {
+      if (!model) continue;
+      const group = model.parent;
+      if (group instanceof ReactorTabFactoryModel) {
+        if (reserved.has(group)) continue;
+        reserved.add(group);
+        // When partners share a pane, keep the active partner or select the first one requested.
+        if (existing.includes(group.getSelected())) continue;
+      }
+      this.makeModelVisible(model);
+    }
+
+    return models.map((input, index) => {
+      // A previous entry in this request may also have opened the same editor.
+      const match = existing[index] ?? this.findExistingMatchingModel(input);
+      if (match) return match;
+
+      // Only new editors need placement. Reserve their destinations for the rest of the request.
+      const [target] = this.ensureTabs(1, reserved);
+      target.addModel(input);
+      target.setSelected(input);
+      reserved.add(target);
+      return input;
+    }) as T;
   }
 
   addModels<T extends WorkspaceModel[]>(models: T, options: AddModelsOptions = {}): T {
@@ -250,17 +280,7 @@ export class AdvancedLayoutEngine extends AbstractLayoutEngine {
 
     // first check for hints
     if (options.hint === WorkspaceHint.COUPLED) {
-      const tabs = this.ensureTabs(models.length);
-      return _.map(tabs, (tab, index) => {
-        const model = this.findMatchingModel(models[index]);
-        if (model === models[index]) {
-          tab.addModel(model);
-          tab.setSelected(model);
-        } else {
-          this.makeModelVisible(model);
-        }
-        return model;
-      }) as T;
+      return this.addCoupledModels(models);
     } else if (options.hint === WorkspaceHint.ISOLATED_TRAY) {
       return _.map(models, (model) => {
         const found = this.findMatchingModel(model);

@@ -24,6 +24,7 @@ export * from './actions/action-utils';
 export * from './definitions/common';
 
 export * from './settings/AbstractInteractiveSetting';
+export { SettingsCategory } from './settings/SettingsCategory';
 export * from './settings/AbstractSetting';
 export * from './settings/AbstractUserSetting';
 export * from './settings/BooleanSetting';
@@ -81,7 +82,6 @@ export * from './hooks/useAnchoredOverlay';
 export * from './search/SearchEngine';
 
 export * from './preferences/AdvancedWorkspacePreference';
-export * from './preferences/ShowChangelogSetting';
 export * from './preferences/WorkspaceSubMenuPinnedPreference';
 
 export * from './panels/settings/keys/KeyboardShortcutPillsWidget';

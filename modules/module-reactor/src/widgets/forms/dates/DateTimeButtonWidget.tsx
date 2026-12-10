@@ -14,6 +14,7 @@ export const DateTimeButtonWidget: React.FC<DateTimePickerWidgetProps> = (props)
   if (props.date) {
     let { display_time, display_date, zone, display } = computeDateTimeParts({
       ...options,
+      timeZone: props.timeZone,
       date: props.date
     });
 
@@ -23,7 +24,7 @@ export const DateTimeButtonWidget: React.FC<DateTimePickerWidgetProps> = (props)
     } else if (props.type === DateTimePickerType.TIME) {
       label = display_time;
     }
-    if (zone) {
+    if (options.zone && zone) {
       label = `${label} [${zone}]`;
     }
   }
@@ -40,7 +41,7 @@ export const DateTimeButtonWidget: React.FC<DateTimePickerWidgetProps> = (props)
                 <DateTimePickerLayerWidget
                   {...props}
                   date={props.date || new Date()}
-                  label="Select a date"
+                  label={pickerTitle(props.type)}
                   close={() => {
                     event.layer.dispose();
                   }}
@@ -58,3 +59,9 @@ export const DateTimeButtonWidget: React.FC<DateTimePickerWidgetProps> = (props)
     />
   );
 };
+
+function pickerTitle(type?: DateTimePickerType) {
+  if (type === DateTimePickerType.DATE) return 'Select a date';
+  if (type === DateTimePickerType.TIME) return 'Select a time';
+  return 'Select date and time';
+}
