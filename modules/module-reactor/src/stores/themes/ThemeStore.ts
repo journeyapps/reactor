@@ -1,3 +1,4 @@
+import { SettingsCategory } from '../../settings/SettingsCategory';
 import { AbstractStore, AbstractStoreListener } from '../AbstractStore';
 import * as _ from 'lodash';
 import { ColorDefinition, GetTheme, ThemeFragment } from './ThemeFragment';
@@ -114,9 +115,10 @@ export class ThemeStore extends AbstractStore<ThemeStoreListener> {
       new EntitySetting<Theme>({
         type: ReactorEntities.THEME,
         defaultEntity: this.themes.get(Themes.REACTOR),
-        category: 'User',
+        category: SettingsCategory.APPEARANCE,
         key: 'selected-theme',
-        name: 'Selected theme'
+        name: 'Interface theme',
+        description: 'Choose the colors used by panels, menus, and controls.'
       })
     );
   }

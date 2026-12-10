@@ -1,3 +1,4 @@
+import { SettingsCategory } from '../settings/SettingsCategory';
 import { PrefsCatgories, PrefsStore } from '../stores/PrefsStore';
 import { BooleanSetting } from '../settings/BooleanSetting';
 import { ToolbarPosition, ToolbarPreference } from '../settings/ToolbarPreference';
@@ -5,10 +6,10 @@ import * as React from 'react';
 import { ToolbarWidget } from '../widgets/toolbar/ToolbarWidget';
 import { Alignment, Toolbar, UXStore } from '../stores/UXStore';
 import { AdvancedWorkspacePreference } from '../preferences/AdvancedWorkspacePreference';
+import { RestoreOpenPanelsSetting } from '../preferences/RestoreOpenPanelsSetting';
 import { LargerCMDPalletSetting } from '../preferences/LargerCMDPalletSetting';
 import { KeysSettingsPanelWidget } from '../panels/settings/keys/KeysSettingsPanelWidget';
 import { UserSettingsWidget } from '../panels/settings/user-settings/UserSettingsWidget';
-import { ShowChangelogSetting } from '../preferences/ShowChangelogSetting';
 import { VisorMetadataControl } from '../settings/VisorMetadataControl';
 import { DateFormatPreference } from '../preferences/DateFormatPreference';
 import { DateLocalSetting } from '../preferences/DateLocalSetting';
@@ -25,7 +26,6 @@ export const setupPrefs = (prefsStore: PrefsStore, uxStore: UXStore) => {
   prefsStore.registerPreference(new ToolbarPreference(ToolbarPosition.LEFT));
   prefsStore.registerPreference(new ToolbarPreference(ToolbarPosition.RIGHT));
   prefsStore.registerPreference(new LargerCMDPalletSetting());
-  prefsStore.registerPreference(new ShowChangelogSetting());
   prefsStore.registerPreference(new VisorMetadataControl());
 
   prefsStore.registerPreferenceCategory({
@@ -86,7 +86,8 @@ export const setupPrefs = (prefsStore: PrefsStore, uxStore: UXStore) => {
       key: CorePreferences.LEFT_TOOLBAR,
       checked: false,
       name: 'Show left toolbar',
-      category: 'Workspace',
+      description: 'Keep pinned actions within reach on the left edge of the workspace.',
+      category: SettingsCategory.WORKSPACE,
       changed: (checked) => {
         if (checked) {
           uxStore.registerToolbar(left);
@@ -101,7 +102,8 @@ export const setupPrefs = (prefsStore: PrefsStore, uxStore: UXStore) => {
       key: CorePreferences.RIGHT_TOOLBAR,
       checked: false,
       name: 'Show right toolbar',
-      category: 'Workspace',
+      description: 'Keep pinned actions within reach on the right edge of the workspace.',
+      category: SettingsCategory.WORKSPACE,
       changed: (checked) => {
         if (checked) {
           uxStore.registerToolbar(right);
@@ -113,6 +115,7 @@ export const setupPrefs = (prefsStore: PrefsStore, uxStore: UXStore) => {
   );
 
   prefsStore.registerPreference(new AdvancedWorkspacePreference());
+  prefsStore.registerPreference(new RestoreOpenPanelsSetting());
   prefsStore.registerPreference(new WorkspaceSubMenuPinnedPreference());
   prefsStore.registerPreference(new DateFormatPreference());
   prefsStore.registerPreference(new DateLocalSetting());

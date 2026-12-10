@@ -24,12 +24,13 @@ import { ReactorWorkspaceEngine } from './ReactorWorkspaceEngine';
 import { ReactorRootWorkspaceModel } from './react-workspaces/ReactorRootWorkspaceModel';
 import { Btn } from '../../definitions/common';
 import { AdvancedWorkspacePreference } from '../../preferences/AdvancedWorkspacePreference';
+import { RestoreOpenPanelsSetting } from '../../preferences/RestoreOpenPanelsSetting';
 import { AdvancedLayoutEngine } from './layout-engines/AdvancedLayoutEngine';
 import { SimpleLayoutEngine } from './layout-engines/SimpleLayoutEngine';
 import { ReactorTrayModel } from './react-workspaces/ReactorTrayFactory';
 import { WorkspaceTrayMode } from '@projectstorm/react-workspaces-model-tray';
 import { LocalStorageSerializer } from '../serializers/LocalStorageSerializer';
-import { WorkspaceModel } from './models/WorkspaceModel';
+import { SerializedWorkspaceModel, WorkspaceModel } from './models/WorkspaceModel';
 import { WorkspaceGroup } from './models/WorkspaceGroup';
 import {
   ExportedWorkspace,
@@ -525,6 +526,9 @@ export class WorkspaceStore extends AbstractPersistedStore<WorkspacePrefsSeriali
 
   protected async deserialize(data: WorkspacePrefsSerialized) {
     try {
+      if (!this.initialized && !(await RestoreOpenPanelsSetting.get().waitForReady()).checked) {
+        data = await this.withDefaultPanels(data);
+      }
       this.workspaces = this.convertSerializedToModels(data);
       this.currentTopWorkspace = data.currentTop;
       await this.setActiveWorkspace(data.current);
@@ -532,6 +536,28 @@ export class WorkspaceStore extends AbstractPersistedStore<WorkspacePrefsSeriali
       this.logger.warn('Could not restore workspace state; resetting to defaults', ex);
       this.reset();
     }
+  }
+
+  private async withDefaultPanels(data: WorkspacePrefsSerialized): Promise<WorkspacePrefsSerialized> {
+    const defaults = new Map<string, WorkspaceModel>();
+    for (const generator of this.workspaceGenerators) {
+      try {
+        const entry = await this.generateWorkspace(generator);
+        for (const workspace of entry?.getAllWorkspaces() ?? []) defaults.set(workspace.key, workspace);
+      } catch (error) {
+        this.logger.warn('Could not generate default panels; keeping the saved layout for this workspace', error);
+      }
+    }
+    // Replace only the panel tree. Custom workspaces and saved group membership stay intact.
+    const applyDefault = (workspace: SerializedWorkspaceModel) => {
+      const model = defaults.get(workspace.id ?? workspace.name)?.model;
+      return model ? { ...workspace, model: model.toArray() } : workspace;
+    };
+    const models = data.models.map((entry) => {
+      if (isSerializedWorkspaceGroup(entry)) return { ...entry, children: entry.children.map(applyDefault) };
+      return applyDefault(entry);
+    });
+    return { ...data, models };
   }
 
   protected convertSerializedToModels(data: WorkspacePrefsSerialized): WorkspaceEntry[] {

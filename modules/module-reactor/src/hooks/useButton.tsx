@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ActionValidationState, ValidationResult } from '../actions/validators/ActionValidator';
 import { Btn } from '../definitions/common';
 
@@ -75,16 +75,17 @@ export const useButton = (props: UseButtonProps) => {
     forwardRef: ref
   });
 
-  // submit button
+  const submit = useEffectEvent(() => {
+    const bounds = ref.current.getBoundingClientRect();
+    action({ clientX: bounds.left, clientY: bounds.top });
+  });
+
   useEffect(() => {
     if (props.btn.submitButton) {
       const context = ioc.get(KeyboardStore).pushContext();
       context.handle({
         key: CommonKeys.ENTER,
-        action: () => {
-          const bounds = ref.current.getBoundingClientRect();
-          action({ clientX: bounds.left, clientY: bounds.top });
-        }
+        action: submit
       });
       return () => {
         context.dispose();

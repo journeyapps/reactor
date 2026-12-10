@@ -1,4 +1,4 @@
-import { BooleanSetting, ioc, PrefsStore } from '@journeyapps/reactor-mod';
+import { BooleanSetting, ioc, PrefsStore, SettingsCategory } from '@journeyapps/reactor-mod';
 
 export class EnableVimSetting extends BooleanSetting {
   static KEY = '/editor/vim-enabled';
@@ -6,7 +6,8 @@ export class EnableVimSetting extends BooleanSetting {
   constructor() {
     super({
       name: 'Enable Vim keybindings',
-      category: 'Advanced',
+      description: 'Use Vim modes and keyboard commands in the code editor.',
+      category: SettingsCategory.CODE_EDITOR,
       checked: false,
       key: EnableVimSetting.KEY
     });

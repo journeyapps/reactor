@@ -20,6 +20,10 @@ import { ChangeEditorThemeAction } from './actions/ChangeEditorThemeAction';
 import { SmartEditorThemePreferencesWidget } from './theme/SmartEditorThemePreferencesWidget';
 import { patchThemeService } from './theme/patchThemeService';
 import { EnableVimSetting } from './settings/VimSupportSetting';
+import { EditorMinimapSetting } from './settings/EditorMinimapSetting';
+import { EditorWordWrapSetting } from './settings/EditorWordWrapSetting';
+import { EditorWhitespaceSetting } from './settings/EditorWhitespaceSetting';
+import { EditorStickyScrollSetting } from './settings/EditorStickyScrollSetting';
 import { theme } from './theme-reactor/editor-theme-fragment';
 import { MonacoKeybindingStore } from './stores/keybindings/MonacoKeybindingStore';
 import { EditorThemeEntityDefinition } from './entities/EditorThemeEntityDefinition';
@@ -75,6 +79,10 @@ export class EditorModule extends AbstractReactorModule {
       }
     });
     prefsStore.registerPreference(new EnableVimSetting());
+    prefsStore.registerPreference(new EditorMinimapSetting());
+    prefsStore.registerPreference(new EditorWordWrapSetting());
+    prefsStore.registerPreference(new EditorWhitespaceSetting());
+    prefsStore.registerPreference(new EditorStickyScrollSetting());
     ioc.get(ActionStore).registerAction(new ChangeEditorThemeAction());
     system.registerDefinition(new EditorThemeEntityDefinition());
 

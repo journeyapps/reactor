@@ -64,6 +64,17 @@ export class DemoFormModel extends ColumnsFormModel {
     );
 
     this.addInput(
+      new DateInput({
+        name: 'receivedAt',
+        label: 'Received at',
+        desc: 'Starts at May 1, 01:08 UTC. Switch between UTC and local time to compare the field and picker.',
+        value: new Date('2026-05-01T01:08:52.123Z'),
+        type: DateTimePickerType.DATETIME
+      }),
+      0
+    );
+
+    this.addInput(
       new NumberInput({
         name: 'priority',
         label: 'Priority',

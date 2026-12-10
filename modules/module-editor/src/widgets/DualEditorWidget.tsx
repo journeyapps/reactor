@@ -1,10 +1,12 @@
 import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { MonacoDiffEditor, MonacoDiffEditorProps } from 'react-monaco-editor';
+import { observer } from 'mobx-react';
 import { styled } from '@journeyapps/reactor-mod';
 import { themed } from '../theme-reactor/editor-theme-fragment';
 import { IDisposable } from 'monaco-editor';
 import { DARK_THEME } from '../theme/theme-utils';
+import { EditorStickyScrollSetting } from '../settings/EditorStickyScrollSetting';
 import _ from 'lodash';
 
 export interface DualEditorWidgetProps extends MonacoDiffEditorProps {
@@ -12,7 +14,7 @@ export interface DualEditorWidgetProps extends MonacoDiffEditorProps {
   getRightHeaderContent: () => React.JSX.Element;
 }
 
-export const DualEditorWidget: React.FC<DualEditorWidgetProps> = (props) => {
+export const DualEditorWidget: React.FC<DualEditorWidgetProps> = observer((props) => {
   const [listener, setListener] = useState<IDisposable>();
   const leftRef = useRef<HTMLDivElement>(null);
 
@@ -38,6 +40,10 @@ export const DualEditorWidget: React.FC<DualEditorWidgetProps> = (props) => {
           {...props}
           options={{
             ...props.options,
+            stickyScroll: {
+              ...props.options?.stickyScroll,
+              enabled: props.options?.stickyScroll?.enabled ?? EditorStickyScrollSetting.get().checked
+            },
             renderSideBySide: true,
             automaticLayout: true
           }}
@@ -70,7 +76,7 @@ export const DualEditorWidget: React.FC<DualEditorWidgetProps> = (props) => {
       </S.EditorContainer>
     </S.Container>
   );
-};
+});
 
 namespace S {
   export const EditorContainer = themed.div`

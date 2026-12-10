@@ -1,3 +1,4 @@
+import { entitySettingsPrefix } from '../../../settings/SettingsCategory';
 import { EntityDescriberComponent } from './EntityDescriberComponent';
 import type { EntityDefinition } from '../../EntityDefinition';
 import { PreferredSetBank } from '../banks/PreferredSetBank';
@@ -10,7 +11,7 @@ export class EntityDescriberBank<T = any> extends PreferredSetBank<EntityDescrib
         serializeID: 'v1',
         name: `${definition.label}: Description`,
         description: 'Preferred description style used across entity presenters',
-        category: `Entities: ${definition.category}`
+        category: `${entitySettingsPrefix}${definition.category}`
       },
       getOption: (describer) => {
         return {

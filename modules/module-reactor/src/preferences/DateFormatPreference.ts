@@ -1,3 +1,4 @@
+import { SettingsCategory } from '../settings/SettingsCategory';
 import { ioc } from '../inversify.config';
 import { PrefsStore } from '../stores/PrefsStore';
 import { SetSetting } from '../settings/SetSetting';
@@ -16,9 +17,10 @@ export class DateFormatPreference extends SetSetting {
 
   constructor() {
     super({
-      name: 'The format used when displaying dates',
+      name: 'Date and time format',
+      description: 'Local follows your locale. Simple uses YYYY-MM-DD HH:mm:ss, and ISO uses ISO 8601.',
       key: DateFormatPreference.KEY,
-      category: 'Date and time',
+      category: SettingsCategory.DATE_AND_TIME,
       value: ReactorDateFormats.LOCAL,
       options: _.map(REACTOR_DATE_FORMAT_LABELS, (label, key) => {
         return {

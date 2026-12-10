@@ -162,6 +162,7 @@ export * from './forms/CheckboxWidget';
 export * from './forms/CheckboxLabelWidget';
 export * from './forms/dates/DateTimeButtonWidget';
 export * from './forms/dates/DateTimePickerWidget';
+export * from './forms/dates/TimeInputWidget';
 export * from './forms/dates/DateRangeSelectorWidget';
 export * from './forms/Switch';
 export * from './forms/SwitchLabelWidget';

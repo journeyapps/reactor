@@ -15,6 +15,7 @@ import { PlaygroundFormsPanelWidget } from './panels/PlaygroundFormsPanelWidget'
 import { PlaygroundCardsPanelWidget } from './panels/PlaygroundCardsPanelWidget';
 import { PlaygroundSurfacesPanelWidget } from './panels/PlaygroundSurfacesPanelWidget';
 import { PlaygroundTabsPanelWidget } from './panels/PlaygroundTabsPanelWidget';
+import { PlaygroundLayoutPanelWidget } from './panels/PlaygroundLayoutPanelWidget';
 import { PlaygroundButtonsPanelWidget } from './panels/PlaygroundButtonsPanelWidget';
 import { PlaygroundEditorsPanelWidget } from './panels/PlaygroundEditorsPanelWidget';
 import { PlaygroundTablesPanelWidget } from './panels/PlaygroundTablesPanelWidget';
@@ -95,7 +96,7 @@ export class ReactorPlaygroundModule extends AbstractReactorModule {
     workspaceStore.registerFactory(
       new PlaygroundPanelFactory({
         type: 'playground.cards',
-        name: 'Layout',
+        name: 'Cards',
         icon: 'id-card',
         widget: PlaygroundCardsPanelWidget
       })
@@ -114,6 +115,14 @@ export class ReactorPlaygroundModule extends AbstractReactorModule {
         name: 'Tabs',
         icon: 'folder',
         widget: PlaygroundTabsPanelWidget
+      })
+    );
+    workspaceStore.registerFactory(
+      new PlaygroundPanelFactory({
+        type: 'playground.layout',
+        name: 'Layout',
+        icon: 'columns',
+        widget: PlaygroundLayoutPanelWidget
       })
     );
     workspaceStore.registerFactory(

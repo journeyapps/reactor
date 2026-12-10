@@ -1,3 +1,4 @@
+import { SettingsCategory } from '../settings/SettingsCategory';
 import { ioc } from '../inversify.config';
 import { PrefsStore } from '../stores/PrefsStore';
 import { BooleanSetting } from '../settings/BooleanSetting';
@@ -8,8 +9,9 @@ export class DateShowZoneSetting extends BooleanSetting {
   constructor() {
     super({
       name: 'Display time zone alongside dates',
+      description: 'Append the zone name to displayed dates, for example UTC or America/Denver.',
       key: DateShowZoneSetting.KEY,
-      category: 'Date and time',
+      category: SettingsCategory.DATE_AND_TIME,
       checked: false
     });
   }
