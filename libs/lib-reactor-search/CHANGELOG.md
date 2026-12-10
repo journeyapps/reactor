@@ -1,5 +1,12 @@
 # @journeyapps/reactor-lib-search
 
+## 1.0.20
+
+### Patch Changes
+
+- Updated dependencies [b6b06d1]
+  - @journeyapps/reactor-lib-utils@2.1.0
+
 ## 1.0.19
 
 ### Patch Changes

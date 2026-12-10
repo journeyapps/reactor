@@ -1,5 +1,13 @@
 # @journeyapps/reactor-mod-debug
 
+## 0.2.13
+
+### Patch Changes
+
+- Updated dependencies [b6b06d1]
+  - @journeyapps/reactor-mod@9.1.0
+  - @journeyapps/reactor-lib-search@1.0.20
+
 ## 0.2.12
 
 ### Patch Changes
